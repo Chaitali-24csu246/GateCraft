@@ -1,4 +1,5 @@
 # GateCraft · Logic studio
+DEPLOYMENT: https://chaitali-24csu246.github.io/GateCraft/
 
 A self-contained SVG logic workbench for Script Wars 2026, task 05. All runtime code is in index.html. No packages, build, network requests or external fonts.
 
