@@ -1,0 +1,1128 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>GateCraft · Logic studio</title>
+  <style>
+    @media (max-width: 380px) {
+      header strong {
+        display: none;
+      }
+      nav button {
+        padding: 0 5px !important;
+      }
+      #play {
+        min-width: 62px !important;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #10121a;
+      color: #edf1ff;
+      font: 14px system-ui;
+      --line: #2b303f;
+      --mint: #67f4bf;
+      --mute: #9faac1;
+      color-scheme: dark;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+    header,
+    nav,
+    footer,
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    header,
+    nav,
+    footer {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+    strong {
+      font-size: 21px;
+      letter-spacing: -1px;
+    }
+    i {
+      flex: 1;
+    }
+    button,
+    select {
+      font: 600 13px system-ui;
+      color: inherit;
+      border: 1px solid #323847;
+      border-radius: 9px;
+      padding: 0 12px;
+      background: #1b1f2b;
+      height: 38px;
+      cursor: pointer;
+      transition: 0.16s;
+      white-space: nowrap;
+    }
+    button:hover,
+    select:hover,
+    button.active {
+      background: #30394a;
+      border-color: #8290a9;
+    }
+    button:active {
+      transform: scale(0.94);
+    }
+    button:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+    #play {
+      background: var(--mint);
+      color: #08291f;
+      min-width: 87px;
+    }
+    nav {
+      background: #151823;
+      overflow: auto;
+      flex: none;
+    }
+    small,
+    code,
+    footer,
+    output {
+      font: 12px monospace;
+      color: var(--mute);
+      white-space: nowrap;
+    }
+    small {
+      letter-spacing: 1.5px;
+      font-size: 11px;
+    }
+    main {
+      display: flex;
+      min-height: 0;
+      flex: 1;
+    }
+    aside {
+      width: 170px;
+      padding: 22px 14px;
+      border-right: 1px solid var(--line);
+      overflow: auto;
+    }
+    #parts {
+      display: grid;
+      gap: 8px;
+      margin: 16px 0;
+    }
+    #parts button {
+      display: flex;
+      align-items: center;
+      height: 54px;
+      gap: 12px;
+    }
+    #parts svg {
+      width: 40px;
+      color: #b6a3ff;
+    }
+    #parts button:first-child svg,
+    #parts button:last-child svg {
+      color: var(--mint);
+    }
+    p {
+      color: #abb6cb;
+      line-height: 1.6;
+      font-size: 13px;
+    }
+    section {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+    }
+    article {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      background: radial-gradient(ellipse at center, #161c2a, #0c0f17);
+    }
+    #board {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      user-select: none;
+      cursor: grab;
+    }
+    #tools,
+    #zoom {
+      position: absolute;
+      bottom: 14px;
+      display: flex;
+      gap: 5px;
+    }
+    #tools {
+      left: 12px;
+    }
+    #zoom {
+      right: 12px;
+    }
+    #zoom button {
+      padding: 0 10px;
+    }
+    #tip {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #202637eb;
+      color: #dbe4fa;
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      pointer-events: none;
+      width: max-content;
+      max-width: 94%;
+      text-align: center;
+    }
+    #scope {
+      padding: 14px 20px;
+      background: #141722;
+      border-top: 1px solid var(--line);
+    }
+    #plot {
+      display: block;
+      width: 100%;
+      height: 74px;
+      margin-top: 8px;
+    }
+    footer {
+      border-top: 1px solid var(--line);
+      overflow: auto;
+    }
+    b {
+      color: var(--mint);
+    }
+    .node {
+      cursor: move;
+    }
+    .pin,
+    .cut,
+    .switch {
+      cursor: pointer;
+    }
+    .plate {
+      fill: #202636;
+      stroke: #485168;
+      stroke-width: 1.5;
+    }
+    .node:hover .plate,
+    .chosen .plate {
+      stroke: #c4acff;
+      stroke-width: 2.5;
+    }
+    .pin:hover,
+    .target {
+      stroke: white;
+      stroke-width: 3;
+    }
+    .cut:hover {
+      stroke: #ff886e;
+      stroke-opacity: 0.65;
+    }
+    .lit {
+      filter: drop-shadow(0 0 5px #54ffbb80);
+    }
+    dialog {
+      max-width: min(450px, 92vw);
+      background: #191e2c;
+      border: 1px solid #414960;
+      border-radius: 18px;
+      padding: 24px;
+    }
+    dialog::backdrop {
+      background: #060912bf;
+    }
+    #logo {
+      width: 36px;
+      flex: none;
+    }
+    #save {
+      color: var(--mint);
+    }
+    @media (max-width: 850px), (max-height: 570px) {
+      header,
+      nav,
+      footer {
+        padding: 6px 8px;
+        gap: 5px;
+      }
+      strong {
+        font-size: 17px;
+      }
+      button,
+      select {
+        font-size: 12px;
+        padding: 0 8px;
+        height: 36px;
+      }
+      .extra,
+      aside > small,
+      aside > p {
+        display: none;
+      }
+      aside {
+        width: 83px;
+        padding: 6px;
+      }
+      #parts {
+        margin: 0;
+        gap: 4px;
+      }
+      #parts button {
+        flex-direction: column;
+        justify-content: center;
+        gap: 1px;
+        font-size: 11px;
+        height: 56px;
+      }
+      #parts svg {
+        width: 32px;
+      }
+      #scope {
+        padding: 8px;
+      }
+      #plot {
+        height: 52px;
+      }
+      #tools,
+      #zoom {
+        bottom: 6px;
+      }
+      #tools {
+        left: 5px;
+      }
+      #zoom {
+        right: 5px;
+      }
+      #tip {
+        top: 5px;
+      }
+      footer {
+        font-size: 10px;
+      }
+      #logo {
+        width: 26px;
+      }
+    }
+    @media (max-width: 650px) and (orientation: portrait) {
+      main {
+        flex-direction: column;
+      }
+      aside {
+        width: 100%;
+        border: 0;
+        padding: 5px;
+      }
+      #parts {
+        display: flex;
+      }
+      #parts button {
+        flex: 1;
+        padding: 0;
+        font-size: 10px;
+        height: 51px;
+      }
+      #tools button {
+        padding: 0 6px;
+      }
+      #tools {
+        gap: 2px;
+      }
+      #zoom button {
+        padding: 0 7px;
+      }
+      header strong {
+        font-size: 15px;
+      }
+      #preset {
+        max-width: 105px;
+      }
+      #clock {
+        display: none;
+      }
+    }
+    @media (max-height: 570px) {
+      #scope,
+      footer {
+        display: none;
+      }
+      header,
+      nav {
+        padding: 2px 8px;
+      }
+      #parts {
+        grid-template-columns: 1fr 1fr;
+      }
+      aside {
+        width: 144px;
+      }
+      #parts button {
+        padding: 0;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
+      }
+    }
+  </style>
+  <header>
+    <svg id="logo" viewBox="0 0 36 36">
+      <rect width="36" height="36" rx="11" fill="#68f4bf" />
+      <path
+        d="M4 19H11V10H24V19H32M11 26H24V19"
+        stroke="#10232a"
+        stroke-width="3"
+        fill="none"
+      /></svg
+    ><strong>GateCraft</strong><small class="extra"> / LOGIC STUDIO</small
+    ><i></i>
+    <select id="preset" aria-label="Load preset">
+      <option value="">Presets</option>
+      <option>Half adder</option>
+      <option>SR latch</option>
+      <option>Oscillator</option>
+      <option>Blank</option></select
+    ><button id="load">Import</button
+    ><input hidden id="file" type="file" accept=".json" /><button id="download">
+      Export</button
+    ><button id="help" aria-label="Help">?</button>
+  </header>
+  <nav>
+    <button id="play"></button><button id="step">›| Step</button
+    ><select id="speed" aria-label="Ticks per second">
+      <option>1 Hz</option>
+      <option>2 Hz</option>
+      <option selected>4 Hz</option>
+      <option>8 Hz</option>
+      <option>16 Hz</option></select
+    ><output id="clock"></output><i></i
+    ><button id="undo" title="Undo (Ctrl or Command Z)">↶ Undo</button
+    ><button id="redo" title="Redo">↷</button
+    ><button id="demo" class="extra">Load SR latch</button
+    ><button id="clear">Clear</button>
+  </nav>
+  <main>
+    <aside>
+      <small>COMPONENTS</small>
+      <div id="parts"></div>
+      <p>Choose a part, then tap the grid. Drag to move.</p>
+      <p>Wire from a right pin to a left pin. Tap a wire to cut it.</p>
+    </aside>
+    <section>
+      <article>
+        <svg id="board" aria-label="Circuit editor"></svg>
+        <div id="tip"></div>
+        <div id="tools" hidden></div>
+        <div id="zoom">
+          <button id="minus" aria-label="Zoom out">−</button
+          ><button id="fit">Fit</button
+          ><button id="plus" aria-label="Zoom in">+</button>
+        </div>
+      </article>
+      <div id="scope">
+        <div class="row">
+          <small>OUTPUT TRACES</small><i></i><code>Last 48 ticks</code>
+        </div>
+        <svg id="plot"></svg>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <b>● HIGH 1</b>　● LOW 0<i></i><span id="count"></span><i></i
+    ><span id="save">Local save</span>
+  </footer>
+  <dialog id="guide">
+    <strong>Quick start</strong>
+    <p>
+      Try the half adder. Tap the input switches and watch Sum and Carry change.
+      Step pauses playback and advances one tick.
+    </p>
+    <p>
+      Choose a part and tap an empty spot. Tap an output dot, then an input dot.
+      In portrait, signals flow down the screen. Tap a wire to cut it. Select a
+      part to rotate (R) or delete it. Escape cancels.
+    </p>
+    <p>
+      Drag empty space to pan. Pinch or use + and − to zoom. Fit recentres the
+      circuit. The scope tracks the first two LEDs.
+    </p>
+    <p>
+      SR latch uses active-low NAND inputs. Pulse S̅ or R̅ low for at least four
+      ticks, then return it high. Avoid both low together. Undo restores the
+      state before an edit.
+    </p>
+    <button id="closeHelp">Got it</button>
+  </dialog>
+  <script>
+    "use strict";
+    const $ = (id) => document.getElementById(id),
+      board = $("board"),
+      mint = "#67f4bf",
+      low = "#8897b5",
+      types = ["Input", "AND", "OR", "NOT", "XOR", "LED"],
+      arity = [0, 2, 2, 1, 2, 1],
+      W = 2400,
+      H = 1600;
+    const shapes = [
+      "M-14 7H-6V-7H6V7H14",
+      "M-18 -10H-12M-18 10H-12M-12 -13H0A13 13 0 0 1 0 13H-12ZM13 0H19",
+      "M-16 -13Q5 -13 15 0Q5 13 -16 13Q-5 0 -16 -13ZM15 0H20",
+      "M-14 -13L8 0L-14 13ZM8 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0",
+      "M-19 -13Q-8 0 -19 13M-14 -13Q6 -13 16 0Q6 13 -14 13Q-3 0 -14 -13Z",
+      "M-10 0a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M8 -9l6 -6M12 -4l6 -6",
+    ];
+    const icon = (t) =>
+      `<path d="${shapes[t]}" stroke="currentColor" stroke-width="2.3" fill="none" stroke-linejoin="round"/>`;
+    let graph,
+      selected,
+      source,
+      part,
+      drag,
+      playing = false,
+      timer,
+      historyStack = [],
+      future = [],
+      traces = [],
+      scale = 1,
+      cx = 1200,
+      cy = 800,
+      auto = true,
+      msg = "",
+      until = 0;
+    const snap = (n) => Math.round(n / 20) * 20,
+      clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
+      find = (id) => graph.nodes.find((n) => n.id === id),
+      json = () => JSON.stringify(graph);
+    function add(t, x, y, v = 0, label = types[t]) {
+      const id = 1 + Math.max(0, ...graph.nodes.map((n) => n.id));
+      graph.nodes.push({ id, t, x, y, v, label, r: 0 });
+      return id;
+    }
+    function connect(a, b, p = 0) {
+      graph.wires.push({ a, b, p });
+    }
+    function preset(name) {
+      graph = { version: 1, tick: 0, nodes: [], wires: [] };
+      if (name === "Half adder") {
+        add(0, 920, 680, 1, "A");
+        add(0, 920, 920, 0, "B");
+        add(4, 1200, 680, 1);
+        add(1, 1200, 920);
+        add(5, 1480, 680, 1, "Sum");
+        add(5, 1480, 920, 0, "Carry");
+        for (let b of [3, 4]) {
+          connect(1, b);
+          connect(2, b, 1);
+        }
+        connect(3, 5);
+        connect(4, 6);
+      } else if (name === "SR latch") {
+        for (let i of [0, 1]) {
+          let y = 640 + 320 * i;
+          add(0, 840, y, 1, i ? "R̅" : "S̅");
+          add(1, 1080, y, 1 - i);
+          add(3, 1320, y, i);
+          add(5, 1560, y, i, i ? "Q̅" : "Q");
+          let a = 1 + i * 4;
+          connect(a, a + 1, i);
+          connect(a + 1, a + 2);
+          connect(a + 2, a + 3);
+        }
+        connect(3, 6);
+        connect(7, 2, 1);
+      } else if (name === "Oscillator") {
+        add(3, 1100, 800);
+        add(5, 1380, 800);
+        connect(1, 1);
+        connect(1, 2);
+      }
+      reset();
+      fit();
+    }
+    function incoming() {
+      const values = new Map(graph.nodes.map((n) => [n.id, n.v])),
+        inputs = new Map();
+      for (const w of graph.wires) inputs.set(w.b + ":" + w.p, values.get(w.a));
+      return inputs;
+    }
+    function stepSimulation(render = true) {
+      const inputs = incoming(),
+        nextStates = new Map();
+      for (const n of graph.nodes) {
+        const a = inputs.get(n.id + ":0") ?? 0,
+          b = inputs.get(n.id + ":1") ?? 0;
+        nextStates.set(n.id, [n.v, a & b, a | b, 1 - a, a ^ b, a][n.t]);
+      }
+      for (const n of graph.nodes) n.v = nextStates.get(n.id);
+      graph.tick++;
+      traces.push(
+        graph.nodes
+          .filter((n) => n.t === 5)
+          .slice(0, 2)
+          .map((n) => n.v),
+      );
+      if (traces.length > 48) traces.shift();
+      if (render) {
+        draw();
+        if (graph.tick % 8 === 0) save();
+      }
+    }
+    function run(on) {
+      clearInterval(timer);
+      playing = on;
+      $("play").textContent = on ? "Ⅱ Pause" : "▷ Play";
+      if (on)
+        timer = setInterval(stepSimulation, 1000 / parseInt($("speed").value));
+      else save();
+    }
+    function save() {
+      try {
+        localStorage.setItem("gatecraft1", json());
+        $("save").textContent = "✓ Saved";
+      } catch {
+        $("save").textContent = "Export to save";
+      }
+    }
+    function record(s = json()) {
+      historyStack.push(s);
+      if (historyStack.length > 60) historyStack.shift();
+      future = [];
+    }
+    function cancel() {
+      part = source = selected = null;
+      msg = "";
+      drag = null;
+    }
+    function reset() {
+      cancel();
+      traces = [];
+      save();
+      draw();
+    }
+    function restore(from, to) {
+      if (!from.length) return;
+      to.push(json());
+      graph = JSON.parse(from.pop());
+      run(false);
+      reset();
+      fit();
+    }
+    function remove() {
+      if (!selected) return;
+      record();
+      graph.nodes = graph.nodes.filter((n) => n.id !== selected);
+      graph.wires = graph.wires.filter(
+        (w) => w.a !== selected && w.b !== selected,
+      );
+      reset();
+    }
+    function rotate() {
+      if (!selected) return;
+      record();
+      let n = find(selected);
+      n.r = (n.r + 1) % 4;
+      save();
+      draw();
+    }
+    function notify(s) {
+      msg = s;
+      until = Date.now() + 2400;
+      draw();
+      setTimeout(hint, 2450);
+    }
+    function hint() {
+      $("tip").textContent =
+        msg && Date.now() < until
+          ? msg
+          : source
+            ? "Tap an input pin · tap blank to cancel"
+            : part != null
+              ? "Tap grid to place " + types[part]
+              : !graph.nodes.length
+                ? "Choose a component to begin"
+                : selected
+                  ? "Drag to move · tap a pin to wire"
+                  : graph.nodes.some((n) => n.t === 0)
+                    ? "Tap a switch to change its signal"
+                    : "Tap an output pin to start a wire";
+    }
+    const portrait = () => board.clientHeight > board.clientWidth * 1.14;
+    function fit() {
+      auto = true;
+      const ns = graph.nodes,
+        x = ns.map((n) => n.x),
+        y = ns.map((n) => n.y);
+      cx = x.length ? (Math.min(...x) + Math.max(...x)) / 2 : 1200;
+      cy = y.length ? (Math.min(...y) + Math.max(...y)) / 2 : 800;
+      scale = Math.max(
+        0.12,
+        Math.min(
+          1.45,
+          (portrait() ? board.clientHeight - 100 : board.clientWidth) /
+            (x.length ? Math.max(...x) - Math.min(...x) + 240 : 780),
+          Math.max(
+            90,
+            portrait() ? board.clientWidth : board.clientHeight - 105,
+          ) / (y.length ? Math.max(...y) - Math.min(...y) + 180 : 460),
+        ),
+      );
+      view();
+    }
+    function view() {
+      let w = board.clientWidth / scale,
+        h = board.clientHeight / scale;
+      cx = clamp(cx, 0, W);
+      cy = clamp(cy, 0, H);
+      $("world")?.setAttribute(
+        "transform",
+        portrait() ? "rotate(90 " + cx + " " + cy + ")" : "",
+      );
+      board.setAttribute("viewBox", [cx - w / 2, cy - h / 2, w, h].join(" "));
+    }
+    function pin(n, p) {
+      let x = p < 0 ? 60 : -60,
+        y = arity[n.t] === 2 && p >= 0 ? p * 40 - 20 : 0;
+      for (let i = 0; i < n.r; i++) [x, y] = [-y, x];
+      return [n.x + x, n.y + y];
+    }
+    function route(a, b, p) {
+      let [x, y] = pin(a, -1),
+        [u, v] = pin(b, p),
+        d = Math.max(40, Math.abs(u - x) * 0.48);
+      if (!a.r && !b.r && u <= x) {
+        let h = a === b ? y - 90 : (y + v) / 2;
+        if (a !== b && Math.abs(y - v) >= 130) h += y < v ? -20 : 20;
+        if (Math.abs(y - v) < 130) h = Math.min(y, v) - 100;
+        return (
+          "M" + x + " " + y + "h32V" + h + "H" + (u - 32) + "V" + v + "H" + u
+        );
+      }
+      const dir = [
+          [1, 0],
+          [0, 1],
+          [-1, 0],
+          [0, -1],
+        ],
+        [i, j] = dir[a.r],
+        [k, l] = dir[b.r];
+      if (a === b) {
+        return (
+          "M" +
+          x +
+          " " +
+          y +
+          "l" +
+          32 * i +
+          " " +
+          32 * j +
+          "l" +
+          90 * j +
+          " " +
+          -90 * i +
+          "l" +
+          -184 * i +
+          " " +
+          -184 * j +
+          "l" +
+          -90 * j +
+          " " +
+          90 * i +
+          "Z"
+        );
+      }
+      return (
+        "M" +
+        x +
+        " " +
+        y +
+        "C" +
+        [x + i * d, y + j * d, u - k * d, v - l * d, u, v].join(" ")
+      );
+    }
+    function draw() {
+      const inputs = incoming(),
+        nodes = new Map(graph.nodes.map((n) => [n.id, n]));
+      let html =
+        '<defs><pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1.15" fill="#374156"/></pattern></defs><rect width="2400" height="1600" fill="url(#dots)" stroke="#525e77"/>';
+      graph.wires.forEach(({ a, b, p }, i) => {
+        const n = nodes.get(a),
+          path = route(n, nodes.get(b), p);
+        html += `<g fill="none" stroke-linejoin="round"><path d="${path}" stroke="#101520" stroke-width="8"/><path d="${path}" stroke="${n.v ? mint : low}" stroke-width="3.5" ${n.v ? 'class="lit"' : 'stroke-dasharray="7 4"'}/><path class="cut" data-wire="${i}" d="${path}" stroke="transparent" stroke-width="18"/></g>`;
+      });
+      for (const n of graph.nodes) {
+        const { id, t, v, x, y, r, label } = n,
+          c = v ? mint : low;
+        html += `<g class="node ${id === selected ? "chosen" : ""}" data-id="${id}" transform="translate(${x} ${y}) rotate(${90 * r})"><rect class="plate" x="-60" y="${portrait() ? -54 : -43}" width="120" height="${portrait() ? 108 : 86}" rx="17"/><g transform="rotate(${portrait() ? -90 : 0})"><g transform="translate(0 -9)" color="${t === 5 ? c : "#c4adff"}">`;
+        if (t === 0)
+          html += `<g class="switch" data-toggle="1"><rect x="-33" y="-16" width="66" height="32" rx="16" fill="${v ? mint : "#48546e"}"/><circle cx="${v ? 17 : -17}" r="12" fill="${v ? "#11352d" : "white"}" /></g>`;
+        else if (t === 5)
+          html += `<circle r="21" fill="${c}" opacity=".15"/><circle class="${v ? "lit" : ""}" r="14" fill="${v ? mint : "#394156"}" stroke="${c}" stroke-width="2"/>`;
+        else html += icon(t);
+        html += `</g><text y="29" text-anchor="middle" fill="#edf1ff" font-family="system-ui" font-weight="600" font-size="15">${label} <tspan fill="${c}"> ${v}</tspan></text></g></g>`;
+        for (let p = t === 5 ? 0 : -1; p < arity[t]; p++) {
+          const [px, py] = pin(n, p),
+            on = p < 0 ? v : inputs.get(id + ":" + p);
+          html += `<g class="pin ${source && (p >= 0 || source === id) ? "target" : ""}" data-node="${id}" data-pin="${p}"><circle cx="${px}" cy="${py}" r="9" fill="${on ? mint : low}" stroke="${source && (p >= 0 || source === id) ? "white" : "#10141f"}" stroke-width="3"/><circle cx="${px}" cy="${py}" r="19" fill="transparent" stroke="none"/></g>`;
+        }
+      }
+      board.innerHTML = `<g id="world" transform="${portrait() ? "rotate(90 " + cx + " " + cy + ")" : ""}">${html}</g>`;
+      $("count").textContent =
+        graph.nodes.length + " parts · " + graph.wires.length + " wires";
+      $("clock").textContent = "TICK " + graph.tick;
+      $("undo").disabled = !historyStack.length;
+      $("redo").disabled = !future.length;
+      $("tools").style.display = selected ? "flex" : "none";
+      [...$("parts").children].forEach((el, i) =>
+        el.classList.toggle("active", i === part),
+      );
+      hint();
+      const leds = graph.nodes.filter((n) => n.t === 5).slice(0, 2),
+        width = $("plot").clientWidth;
+      $("plot").setAttribute("viewBox", "0 0 " + width + " 64");
+      $("plot").setAttribute("preserveAspectRatio", "none");
+      $("plot").innerHTML =
+        leds
+          .map((n, j) => {
+            let y = 32 * j + 24,
+              c = j ? "#c1a6ff" : mint,
+              d = "";
+            traces.forEach((a, k) => {
+              let val = a[j] ?? 0;
+              d +=
+                (k ? "V" : "M70 ") +
+                (y - val * 17) +
+                "H" +
+                (70 + ((width - 75) * (k + 1)) / 48);
+            });
+            return `<text fill="${c}" y="${y - 3}" font-size="13" font-family="monospace">${n.label}</text><path d="M70 ${y}H${width}" stroke="#353e51" stroke-dasharray="3 4"/><path d="${d}" stroke="${c}" fill="none" stroke-width="2"/>`;
+          })
+          .join("") ||
+        '<text y="35" fill="#abb6cb">Add an LED to see its signal here.</text>';
+    }
+    $("tools").innerHTML =
+      '<button id="rotate">↻ Rotate</button><button id="del" style="color:#ff9f91">Delete</button>';
+    $("rotate").onclick = rotate;
+    $("del").onclick = remove;
+    types.forEach((name, t) => {
+      const el = document.createElement("button");
+      el.innerHTML =
+        '<svg viewBox="-23 -18 46 36">' + icon(t) + "</svg>" + name;
+      el.onclick = () => {
+        let old = part;
+        cancel();
+        if (old !== t) part = t;
+        draw();
+      };
+      $("parts").append(el);
+    });
+    const point = (e) =>
+      new DOMPoint(e.clientX, e.clientY).matrixTransform(
+        $("world").getScreenCTM().inverse(),
+      );
+    const valid = (x, y, id) =>
+      x >= 80 &&
+      x <= W - 80 &&
+      y >= 80 &&
+      y <= H - 80 &&
+      !graph.nodes.some(
+        (n) =>
+          n.id !== id && Math.abs(n.x - x) < 140 && Math.abs(n.y - y) < 140,
+      );
+    const pointers = new Map();
+    let pinch;
+    function abortDrag() {
+      if (drag?.moved && drag.id) {
+        let n = find(drag.id);
+        if (n) Object.assign(n, { x: drag.x, y: drag.y });
+      }
+      drag = null;
+      draw();
+    }
+    const distance = () => {
+      let [a, b] = pointers.values();
+      return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+    };
+    board.onpointerdown = (e) => {
+      if (e.button !== 0) return;
+      board.setPointerCapture(e.pointerId);
+      pointers.set(e.pointerId, e);
+      if (pointers.size > 1) {
+        abortDrag();
+        pinch = scale / Math.max(1, distance());
+        return;
+      }
+      const el = e.target.closest("[data-id],[data-pin],[data-wire]"),
+        data = el?.dataset || {},
+        n = find(+data.id);
+      drag = {
+        data,
+        id: n?.id,
+        toggle: e.target.closest("[data-toggle]"),
+        x: n?.x ?? cx,
+        y: n?.y ?? cy,
+        start: e,
+        before: json(),
+      };
+    };
+    board.onpointermove = (e) => {
+      if (!pointers.has(e.pointerId)) return;
+      pointers.set(e.pointerId, e);
+      if (pointers.size > 1) {
+        auto = false;
+        scale = clamp(pinch * distance(), 0.12, 2.8);
+        view();
+        return;
+      }
+      if (!drag) return;
+      let dx = e.clientX - drag.start.clientX,
+        dy = e.clientY - drag.start.clientY;
+      if (portrait()) [dx, dy] = [dy, -dx];
+      if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+      drag.moved = true;
+      if (drag.id) {
+        const n = find(drag.id);
+        let x = snap(drag.x + dx / scale),
+          y = snap(drag.y + dy / scale);
+        if (n && valid(x, y, n.id)) {
+          n.x = x;
+          n.y = y;
+          selected = n.id;
+          draw();
+        }
+      } else {
+        auto = false;
+        cx = drag.x - dx / scale;
+        cy = drag.y - dy / scale;
+        view();
+      }
+    };
+    board.onpointercancel = (e) => {
+      pointers.delete(e.pointerId);
+      abortDrag();
+    };
+    board.onpointerup = (e) => {
+      pointers.delete(e.pointerId);
+      if (!drag) return;
+      const d = drag,
+        { pin, node, wire } = d.data;
+      drag = null;
+      if (d.moved) {
+        if (d.id) {
+          record(d.before);
+          save();
+          draw();
+        }
+        return;
+      }
+      msg = "";
+      if (pin != null) {
+        part = selected = null;
+        if (+pin === -1) source = source === +node ? null : +node;
+        else if (source) {
+          if (graph.wires.some((w) => w.b === +node && w.p === +pin)) {
+            source = null;
+            return notify("Input occupied · cut its wire first");
+          }
+          record();
+          connect(source, +node, +pin);
+          source = null;
+        } else return notify("Start with an output pin");
+      } else if (d.id) {
+        selected = d.id;
+        part = source = null;
+        if (d.toggle) {
+          record();
+          find(d.id).v ^= 1;
+        }
+      } else if (source) {
+        cancel();
+      } else if (part != null) {
+        const pos = point(e),
+          x = snap(pos.x),
+          y = snap(pos.y);
+        if (!valid(x, y) || graph.nodes.length >= 200) {
+          part = null;
+          return notify("Choose a clear grid spot · 200 part limit");
+        }
+        record();
+        selected = add(part, x, y);
+        part = null;
+      } else if (wire != null) {
+        record();
+        graph.wires.splice(+wire, 1);
+        cancel();
+      } else cancel();
+      save();
+      draw();
+    };
+    function zoom(m) {
+      auto = false;
+      scale = clamp(scale * m, 0.12, 2.8);
+      view();
+    }
+    board.onwheel = (e) => {
+      e.preventDefault();
+      zoom(Math.exp(-e.deltaY * 0.0015));
+    };
+    $("plus").onclick = () => zoom(1.3);
+    $("minus").onclick = () => zoom(1 / 1.3);
+    $("fit").onclick = fit;
+    $("play").onclick = () => run(!playing);
+    $("step").onclick = () => {
+      run(false);
+      stepSimulation();
+      save();
+    };
+    $("speed").onchange = () => run(playing);
+    $("undo").onclick = () => restore(historyStack, future);
+    $("redo").onclick = () => restore(future, historyStack);
+    $("preset").onchange = (e) => {
+      if (e.target.value) {
+        record();
+        preset(e.target.value);
+        e.target.value = "";
+        run(true);
+      }
+    };
+    $("demo").onclick = () => {
+      record();
+      preset("SR latch");
+      run(true);
+    };
+    $("clear").onclick = () => {
+      record();
+      preset("Blank");
+      notify("Board cleared · Undo to restore");
+    };
+    $("help").onclick = () => $("guide").showModal();
+    $("closeHelp").onclick = () => $("guide").close();
+    document.onkeydown = (e) => {
+      if ($("guide").open || e.target.tagName === "SELECT" || drag) return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+        e.preventDefault();
+        $(e.shiftKey ? "redo" : "undo").click();
+      } else if (e.key === "Escape") {
+        cancel();
+        draw();
+      } else if (e.key === "Delete" || e.key === "Backspace") remove();
+      else if (e.key === "r") rotate();
+    };
+    function validate(g) {
+      const int = Number.isSafeInteger,
+        ids = new Map(),
+        used = new Set(),
+        bad = () => {
+          throw Error("Invalid circuit");
+        };
+      if (
+        g.version !== 1 ||
+        !int(g.tick) ||
+        g.tick < 0 ||
+        g.tick > 1e12 ||
+        !Array.isArray(g.nodes) ||
+        g.nodes.length > 200 ||
+        !Array.isArray(g.wires) ||
+        g.wires.length > 400
+      )
+        bad();
+      for (const n of g.nodes) {
+        if (
+          !int(n.id) ||
+          n.id < 1 ||
+          n.id > 1e12 ||
+          ids.has(n.id) ||
+          !int(n.t) ||
+          !types[n.t] ||
+          ![0, 1].includes(n.v) ||
+          ![0, 1, 2, 3].includes(n.r) ||
+          typeof n.label !== "string" ||
+          !/^[A-Za-z0-9̅ ]{1,8}$/.test(n.label)
+        )
+          bad();
+        for (const [v, max] of [
+          [n.x, W],
+          [n.y, H],
+        ])
+          if (!int(v) || v % 20 || v < 80 || v > max - 80) bad();
+        if (
+          [...ids.values()].some(
+            (m) => Math.abs(m.x - n.x) < 140 && Math.abs(m.y - n.y) < 140,
+          )
+        )
+          bad();
+        ids.set(n.id, n);
+      }
+      for (const { a, b, p } of g.wires) {
+        let key = b + ":" + p;
+        if (
+          !ids.has(a) ||
+          ids.get(a).t === 5 ||
+          !ids.has(b) ||
+          !int(p) ||
+          p < 0 ||
+          p >= arity[ids.get(b).t] ||
+          used.has(key)
+        )
+          bad();
+        used.add(key);
+      }
+      return g;
+    }
+    $("load").onclick = () => $("file").click();
+    $("file").onchange = async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      e.target.value = "";
+      try {
+        if (f.size > 500000) throw Error();
+        let next = validate(JSON.parse(await f.text()));
+        record();
+        graph = next;
+        run(false);
+        reset();
+        fit();
+        notify("Imported · press Play to resume");
+      } catch {
+        notify("Invalid circuit · board unchanged");
+      }
+    };
+    $("download").onclick = () => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(
+        new Blob([json()], { type: "application/json" }),
+      );
+      a.download = "gatecraft.json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+    };
+    new ResizeObserver(() => {
+      auto ? fit() : view();
+      draw();
+    }).observe(board);
+    window.addEventListener("pagehide", save);
+    try {
+      graph = validate(JSON.parse(localStorage.getItem("gatecraft1")));
+      fit();
+      draw();
+      run(false);
+    } catch {
+      preset("Half adder");
+      run(true);
+    }
+  </script>
+</html>
